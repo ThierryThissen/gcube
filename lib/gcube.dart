@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:gcube3/globals/classes_circonference.dart' as circ;
 import 'package:gcube3/globals/colors.dart' as color;
+import 'package:gcube3/globals/log.dart' as log;
+import 'package:gcube3/globals/mem.dart' as mem;
 import 'package:gcube3/globals/state.dart' as state;
+import 'package:gcube3/screens/gcube_settings.dart';
 import 'package:gcube3/screens/new_project.dart';
 import 'package:gcube3/screens/encoder.dart';
 import 'package:gcube3/screens/project_settings.dart';
-import 'package:gcube3/tools/gcube_project.dart';
 import 'package:gcube3/tools/stack_animated.dart' as stack;
 import 'package:gcube3/globals/display.dart' as dsp;
-import 'package:gcube3/globals/mode.dart' as mode;
-
-//TODO Make data persistent
 
 class Gcube extends StatefulWidget {
   const Gcube({super.key});
@@ -32,9 +32,12 @@ class _Gcube extends State<Gcube> {
             })
           : it();
     };
+    mem.initMem();
   }
 
   void initApp() {
+    circ.init(28);
+    log.print("finished initializing, running app.");
     dsp.init(context);
   }
 
@@ -55,9 +58,10 @@ class _Gcube extends State<Gcube> {
         body: Stack(
           children:
               <Widget>[
-                if (!mode.encoderWindowOpen && !mode.settingsWindowOpen) ProjectWindow("", "", Duration(milliseconds: 500)),
-                if (!GcubeProject.isNoneSelected && !mode.projectWindowOpen) EncoderWindow("", "", Duration(milliseconds: 500)),
-                if (!GcubeProject.isNoneSelected && !mode.projectWindowOpen) SettingsWindow("", "", Duration(milliseconds: 500)),
+                ProjectWindow("", "", Duration(milliseconds: 500)),
+                EncoderWindow("", "", Duration(milliseconds: 500)),
+                SettingsWindow("", "", Duration(milliseconds: 500)),
+                GCubeSettingsWindow("", "", Duration(milliseconds: 500)),
               ].reversed.toList() +
               stack.data.widgets,
         ),

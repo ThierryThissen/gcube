@@ -53,16 +53,9 @@ ButtonStyle gcubeBrown = ButtonStyle(
   padding: WidgetStateProperty<EdgeInsetsGeometry>.fromMap(<WidgetStatesConstraint, EdgeInsetsGeometry>{WidgetState.any: EdgeInsetsGeometry.zero}),
 );
 
-ButtonStyle dialogButton({
-  double width = 0,
-  double height = 0,
-  Color col = color.gcube,
-  double borderWidth = 0,
-}) {
+ButtonStyle dialogButton({double width = 0, double height = 0, Color col = color.gcube, double borderWidth = 0}) {
   return ButtonStyle(
-    backgroundColor: WidgetStateProperty.fromMap(<WidgetStatesConstraint, Color>{
-      WidgetState.any: col.withAlpha(200),
-    }),
+    backgroundColor: WidgetStateProperty.fromMap(<WidgetStatesConstraint, Color>{WidgetState.any: col.withAlpha(200)}),
     shape: WidgetStateProperty<OutlinedBorder>.fromMap(<WidgetStatesConstraint, OutlinedBorder>{
       WidgetState.any: RoundedRectangleBorder(
         borderRadius: BorderRadiusGeometry.circular(12.0),
@@ -70,14 +63,9 @@ ButtonStyle dialogButton({
       ),
     }),
     fixedSize: WidgetStateProperty.fromMap(<WidgetStatesConstraint, Size>{
-      WidgetState.any: Size(
-        width == 0 ? dsp.eqPx * 30 : width,
-        height == 0 ? dsp.eqPx * 15 : height,
-      ),
+      WidgetState.any: Size(width == 0 ? dsp.eqPx * 30 : width, height == 0 ? dsp.eqPx * 15 : height),
     }),
-    padding: WidgetStateProperty.fromMap(<WidgetStatesConstraint, EdgeInsetsGeometry>{
-      WidgetState.any: EdgeInsetsGeometry.zero,
-    }),
+    padding: WidgetStateProperty.fromMap(<WidgetStatesConstraint, EdgeInsetsGeometry>{WidgetState.any: EdgeInsetsGeometry.zero}),
   );
 }
 
@@ -317,7 +305,8 @@ Widget gcubeButton(VoidCallback onPressed, IconData icon, {double? iconSize}) {
 }
 
 TextStyle titleL() => TextStyle(fontSize: dsp.eqPx * ft.l, color: Colors.white);
-TextStyle L() => TextStyle(fontSize: dsp.eqPx * ft.m, color: Colors.white);
-TextStyle M() => TextStyle(fontSize: dsp.eqPx * ft.s, color: Colors.white);
+TextStyle L({Color color = color.white}) => TextStyle(fontSize: dsp.eqPx * ft.m, color: color);
+TextStyle M({Color color = color.white}) => TextStyle(fontSize: dsp.eqPx * ft.s, color: color);
+TextStyle S({Color color = color.white}) => TextStyle(fontSize: dsp.eqPx * ft.xs, color: color);
 TextStyle capitalFirst({double? size, Color? color}) => TextStyle(fontSize: size ?? dsp.eqPx * ft.xxl, color: color ?? Colors.white);
 TextStyle capitalAfter({double? size, Color? color}) => TextStyle(fontSize: size ?? dsp.eqPx * ft.l, color: color ?? Colors.white);

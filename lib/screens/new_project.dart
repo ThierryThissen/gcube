@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:gcube3/globals/font_sizes.dart' as ft;
 import 'package:gcube3/globals/gcube_assets.dart';
 import 'package:gcube3/popup_message.dart';
+import 'package:gcube3/tools/choose_n_variables.dart';
 import 'package:gcube3/tools/gcube_project.dart';
-import 'package:gcube3/tools/stack_animated.dart' as stack;
 import 'package:gcube3/globals/state.dart' as state;
 import 'package:gcube3/globals/display.dart' as dsp;
 import 'package:gcube3/globals/mode.dart' as mode;
 import 'package:gcube3/globals/colors.dart' as color;
 import 'package:gcube3/tools/layout_tools.dart' as lt;
 
-class ProjectWindow extends StatefulWidget implements stack.AnimatedWindowGCube {
+class ProjectWindow extends StatefulWidget {
   final String id;
   final String title;
   final Duration duration;
@@ -18,22 +18,12 @@ class ProjectWindow extends StatefulWidget implements stack.AnimatedWindowGCube 
   const ProjectWindow(this.id, this.title, this.duration, {super.key});
 
   @override
-  Offset get position => mode.projectWindowOpen
-      ? Offset(dsp.data.alignX(0), dsp.data.alignY(0))
-      : Offset(dsp.data.alignX(dsp.data.eqAlignLeft), dsp.data.alignY(dsp.data.eqAlignTop));
-
-  @override
-  Offset get size => Offset(
-    mode.projectWindowOpen ? dsp.data.eqMaxWindowWidth * dsp.eqPx : 150 * dsp.eqPx,
-    (mode.projectWindowOpen ? dsp.data.eqMaxWindowHeight * dsp.eqPx : 30 * dsp.eqPx) - dsp.data.insetBot,
-  );
-
-  @override
   State<StatefulWidget> createState() => _ProjectWindow();
 }
 
 class _ProjectWindow extends State<ProjectWindow> {
   static bool inTransitionAnimation = false;
+  int _equationType = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +31,8 @@ class _ProjectWindow extends State<ProjectWindow> {
       duration: widget.duration,
       alignment: mode.projectWindowOpen
           ? AlignmentGeometry.xy(dsp.data.alignX(0), dsp.data.alignY(0))
+          : mode.settingsWindowOpen || mode.encoderWindowOpen || mode.gcubeSettingsWindowOpen
+          ? AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignLeft * 2.5), dsp.data.alignY(dsp.data.eqAlignTop))
           : AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignLeft), dsp.data.alignY(dsp.data.eqAlignTop)),
       child: OrientationBuilder(
         builder: (c, o) {
@@ -62,12 +54,12 @@ class _ProjectWindow extends State<ProjectWindow> {
             height: cHeight,
             width: cWidth,
             duration: widget.duration,
-            color: color.transparent,
+            color: color.black,
             child: Card(
               margin: EdgeInsetsGeometry.zero,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadiusGeometry.circular(dsp.eqPx * 0),
-                side: BorderSide(color: mode.projectWindowOpen || inTransitionAnimation ? color.gcube : color.transparent, width: dsp.eqPx * 1),
+                side: BorderSide(color: mode.projectWindowOpen || inTransitionAnimation ? color.gcube : color.uliege, width: dsp.eqPx * 1),
               ),
               color: color.background,
               child: AnimatedContainer(
@@ -101,7 +93,11 @@ class _ProjectWindow extends State<ProjectWindow> {
                                             child: Row(
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
-                                                SizedBox(height: dsp.eqPx * 20, width: dsp.eqPx * 20, child: gcubeIcon(height: 40, width: 40)),
+                                                SizedBox(
+                                                  height: dsp.eqPx * 20,
+                                                  width: dsp.eqPx * 20,
+                                                  child: gcubeIcon(height: dsp.eqPx * 40, width: dsp.eqPx * 40),
+                                                ),
                                                 Text("Projets G-Cube", style: lt.titleL()),
                                                 Container(
                                                   alignment: Alignment.topRight,
@@ -137,15 +133,15 @@ class _ProjectWindow extends State<ProjectWindow> {
                                                           String it = "Nouveau ${GcubeProject.nProjects + 1}";
                                                           popupMessage(
                                                             width:
-                                                                (dsp.data.eqMaxWindowWidth - 5 > 120 ? 120 : dsp.data.eqMaxWindowWidth - 5) *
+                                                                (dsp.data.eqMaxWindowWidth - 5 > 150 ? 150 : dsp.data.eqMaxWindowWidth - 5) *
                                                                 dsp.eqPx,
-                                                            height: dsp.eqPx * 100,
+                                                            height: dsp.eqPx * 150,
                                                             title: "Nouveau projet",
                                                             messageAccept: "Créer",
                                                             onAccept: () {
                                                               state.rebuildMainStack(() {
                                                                 setState(() {
-                                                                  GcubeProject.addProject(it);
+                                                                  GcubeProject.addProject(it, _equationType);
                                                                   GcubeProject.selected = GcubeProject.allProjects.last;
                                                                   mode.createProject = false;
                                                                 });
@@ -166,28 +162,37 @@ class _ProjectWindow extends State<ProjectWindow> {
                                                                 });
                                                               });
                                                             },
-                                                            child: SizedBox(
-                                                              child: TextField(
-                                                                onChanged: (String value) {
-                                                                  state.rebuildMainStack(() {
-                                                                    it = value;
-                                                                  });
-                                                                },
-                                                                style: TextStyle(color: color.agroBioTech, fontSize: dsp.eqPx * ft.s),
-                                                                decoration: InputDecoration(
-                                                                  hintText: "Nom du projet",
-                                                                  hintStyle: TextStyle(
-                                                                    color: color.agroBioTech.withAlpha(128),
-                                                                    fontSize: dsp.eqPx * ft.s,
-                                                                  ),
-                                                                  enabledBorder: UnderlineInputBorder(
-                                                                    borderSide: BorderSide(color: color.agroBioTech),
-                                                                  ),
-                                                                  focusedBorder: UnderlineInputBorder(
-                                                                    borderSide: BorderSide(color: color.agroBioTech),
+                                                            child: Column(
+                                                              children: [
+                                                                TextField(
+                                                                  onChanged: (String value) {
+                                                                    state.rebuildMainStack(() {
+                                                                      it = value;
+                                                                    });
+                                                                  },
+                                                                  style: TextStyle(color: color.agroBioTech, fontSize: dsp.eqPx * ft.s),
+                                                                  decoration: InputDecoration(
+                                                                    hintText: "Nom du projet",
+                                                                    hintStyle: TextStyle(
+                                                                      color: color.agroBioTech.withAlpha(128),
+                                                                      fontSize: dsp.eqPx * ft.s,
+                                                                    ),
+                                                                    enabledBorder: UnderlineInputBorder(
+                                                                      borderSide: BorderSide(color: color.agroBioTech),
+                                                                    ),
+                                                                    focusedBorder: UnderlineInputBorder(
+                                                                      borderSide: BorderSide(color: color.agroBioTech),
+                                                                    ),
                                                                   ),
                                                                 ),
-                                                              ),
+                                                                ChooseNVariables(
+                                                                  newProject: (int value) {
+                                                                    state.rebuildMainStack(() {
+                                                                      _equationType = value;
+                                                                    });
+                                                                  },
+                                                                ),
+                                                              ],
                                                             ),
                                                           );
                                                         });
@@ -268,6 +273,7 @@ class _ProjectWindow extends State<ProjectWindow> {
   }
 
   Widget _projectTile(double cpWinSide, GcubeProject current, void Function() onPressed) {
+    bool selected = GcubeProject.selected.id == current.id;
     return TextButton(
       style: lt.borderlessButton,
       onPressed: onPressed,
@@ -278,15 +284,15 @@ class _ProjectWindow extends State<ProjectWindow> {
         child: Card(
           margin: EdgeInsetsGeometry.zero,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadiusGeometry.circular(GcubeProject.selected == current ? dsp.eqPx * 0 : dsp.eqPx * 5),
+            borderRadius: BorderRadiusGeometry.circular(selected ? dsp.eqPx * 0 : dsp.eqPx * 5),
             side: BorderSide(color: color.uliege, width: dsp.eqPx * 1),
           ),
           color: color.transparent,
           child: AnimatedContainer(
             duration: widget.duration * .25,
-            color: GcubeProject.selected == current ? color.agroBioTech : color.transparent,
-            height: GcubeProject.selected == current ? cpWinSide : cpWinSide * .85,
-            width: GcubeProject.selected == current ? cpWinSide : cpWinSide * .85,
+            color: selected ? color.agroBioTech : color.transparent,
+            height: selected ? cpWinSide : cpWinSide * .85,
+            width: selected ? cpWinSide : cpWinSide * .85,
             alignment: Alignment.center,
             child: Card(
               margin: EdgeInsetsGeometry.zero,
@@ -310,7 +316,7 @@ class _ProjectWindow extends State<ProjectWindow> {
                       ),
                     ),
                     Container(
-                      alignment: Alignment.bottomCenter,
+                      alignment: Alignment(0, .7),
                       child: Text(
                         current.name,
                         style: lt.capitalAfter(size: cpWinSide * .1, color: color.agroBioTech),

@@ -72,11 +72,13 @@ class _EncoderWindow extends State<EncoderWindow> {
       duration: widget.duration,
       alignment: mode.encoderWindowOpen
           ? AlignmentGeometry.xy(dsp.data.alignX(0), dsp.data.alignY(0))
-          : AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignRight), dsp.data.alignY(dsp.data.eqAlignBottom)),
+          : mode.settingsWindowOpen || mode.projectWindowOpen || mode.gcubeSettingsWindowOpen
+          ? AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignLeft * 2.5), dsp.data.alignY(-50 * dsp.eqPx))
+          : AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignLeft), dsp.data.alignY(-50 * dsp.eqPx)),
       child: OrientationBuilder(
         builder: (c, o) {
-          double cWidth = mode.encoderWindowOpen ? dsp.data.eqMaxWindowWidth * dsp.eqPx : 100 * dsp.eqPx;
-          double cHeight = mode.encoderWindowOpen ? dsp.data.eqMaxWindowHeight * dsp.eqPx : 20 * dsp.eqPx;
+          double cWidth = mode.encoderWindowOpen ? dsp.data.eqMaxWindowWidth * dsp.eqPx : 80 * dsp.eqPx;
+          double cHeight = mode.encoderWindowOpen ? dsp.data.eqMaxWindowHeight * dsp.eqPx : 80 * dsp.eqPx;
           cHeight -= dsp.data.insetBot;
           int cAxisCount = (dsp.eqPx * dsp.data.eqMaxWindowWidth / 150).round();
           if (cAxisCount < 2) {
@@ -91,7 +93,7 @@ class _EncoderWindow extends State<EncoderWindow> {
             height: cHeight,
             width: cWidth,
             duration: widget.duration,
-            color: Colors.transparent,
+            color: color.black,
             child: Card(
               margin: EdgeInsetsGeometry.zero,
               shape: RoundedRectangleBorder(
@@ -181,7 +183,7 @@ class _EncoderWindow extends State<EncoderWindow> {
                                                                     state.rebuildMainStack(() {
                                                                       setState(() {
                                                                         stack.data.pop("Delete Tree Row");
-                                                                        GcubeProject.selected.encodedTrees.removeAt(_selectedRow);
+                                                                        GcubeProject.selected.trees.removeAt(_selectedRow);
                                                                         _selectedRow = -1;
                                                                       });
                                                                     });
@@ -201,7 +203,7 @@ class _EncoderWindow extends State<EncoderWindow> {
                                                                     });
                                                                   },
                                                                   message:
-                                                                      "Êtes-vous sûr de vouloir supprimer l'encodage de l'arbre ${GcubeProject.selected.encodedTrees[_selectedRow].essenceId} ?",
+                                                                      "Êtes-vous sûr de vouloir supprimer l'encodage de l'arbre ${GcubeProject.selected.trees[_selectedRow].essenceId} ?",
                                                                 );
                                                               });
                                                             },
@@ -245,17 +247,18 @@ class _EncoderWindow extends State<EncoderWindow> {
                                                                       setState(() {
                                                                         if (_selectedWidthClass == -1) return;
                                                                         if (_selectedEssence == "") return;
-                                                                        if (mode.equationType > 1 && _selectedHeight == -1) return;
-                                                                        if (mode.equationType > 2 && _selectedCone < 0) return;
-                                                                        GcubeProject.selected.encodedTrees.add(
-                                                                          EncoderRow(
-                                                                            _selectedEssence,
-                                                                            _selectedWidthClass,
-                                                                            GcubeProject.selected.encodedTrees.length + 1,
-                                                                            _selectedHeight,
-                                                                            _selectedCone,
-                                                                          ),
+                                                                        if (GcubeProject.selected.equationType > 1 && _selectedHeight == -1) return;
+                                                                        if (GcubeProject.selected.equationType > 2 && _selectedCone < 0) return;
+                                                                        EncoderRow it = EncoderRow(
+                                                                          _selectedEssence,
+                                                                          _selectedWidthClass,
+                                                                          GcubeProject.selected.trees.length + 1,
+                                                                          _selectedHeight,
+                                                                          _selectedCone,
                                                                         );
+                                                                        GcubeProject.selected.trees.add(it);
+                                                                        it.serialize(GcubeProject.selected.id);
+                                                                        GcubeProject.selected.serializeTrees();
                                                                         stack.data.pop("New Tree Row");
                                                                         _selectedWidthClass = -1;
                                                                         _selectedEssence = "";
@@ -299,17 +302,18 @@ class _EncoderWindow extends State<EncoderWindow> {
                                                                         setState(() {
                                                                           if (_selectedWidthClass == -1) return;
                                                                           if (_selectedEssence == "") return;
-                                                                          if (mode.equationType > 1 && _selectedHeight == -1) return;
-                                                                          if (mode.equationType > 2 && _selectedCone < 0) return;
-                                                                          GcubeProject.selected.encodedTrees.add(
-                                                                            EncoderRow(
-                                                                              _selectedEssence,
-                                                                              _selectedWidthClass,
-                                                                              GcubeProject.selected.encodedTrees.length + 1,
-                                                                              _selectedHeight,
-                                                                              _selectedCone,
-                                                                            ),
+                                                                          if (GcubeProject.selected.equationType > 1 && _selectedHeight == -1) return;
+                                                                          if (GcubeProject.selected.equationType > 2 && _selectedCone < 0) return;
+                                                                          EncoderRow it = EncoderRow(
+                                                                            _selectedEssence,
+                                                                            _selectedWidthClass,
+                                                                            GcubeProject.selected.trees.length + 1,
+                                                                            _selectedHeight,
+                                                                            _selectedCone,
                                                                           );
+                                                                          GcubeProject.selected.trees.add(it);
+                                                                          it.serialize(GcubeProject.selected.id);
+                                                                          GcubeProject.selected.serializeTrees();
                                                                           stack.data.pop("New Tree Row");
                                                                           _selectedWidthClass = -1;
                                                                           _selectedEssence = "";
@@ -578,8 +582,8 @@ class _EncoderWindow extends State<EncoderWindow> {
                                                     mainAxisAlignment: MainAxisAlignment.start,
                                                     children:
                                                         [_buildRow(null, -1)] +
-                                                        List<Widget>.generate(GcubeProject.selected.encodedTrees.length, (int index) {
-                                                          return _buildRow(GcubeProject.selected.encodedTrees[index], index);
+                                                        List<Widget>.generate(GcubeProject.selected.trees.length, (int index) {
+                                                          return _buildRow(GcubeProject.selected.trees[index], index);
                                                         }),
                                                   ),
                                                 ),
@@ -593,32 +597,73 @@ class _EncoderWindow extends State<EncoderWindow> {
                                 : SizedBox(
                                     height: cHeight,
                                     width: cWidth,
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        SizedBox(
-                                          height: dsp.eqPx * 20,
-                                          width: dsp.eqPx * 100,
-                                          child: lt.GcubeScrollView(
-                                            child: TextButton(
-                                              onPressed: () {
-                                                state.rebuildMainStack(() {
-                                                  setState(() {
-                                                    mode.encoderWindowOpen = true;
-                                                    inTransitionAnimation = true;
-                                                  });
-                                                });
-                                              },
-                                              child: Container(
-                                                alignment: Alignment.centerLeft,
-                                                height: dsp.eqPx * 30,
-                                                width: dsp.eqPx * 150,
-                                                child: Text("${EncoderRow.nRows} encodage${() => EncoderRow.nRows == 1 ? "" : "s"}", style: lt.L()),
+                                    child: TextButton(
+                                      onPressed: () {
+                                        state.rebuildMainStack(() {
+                                          setState(() {
+                                            mode.encoderWindowOpen = true;
+                                            inTransitionAnimation = true;
+                                          });
+                                        });
+                                      },
+                                      child: Stack(
+                                        children: [
+                                          Container(
+                                            alignment: Alignment(-1, -.9),
+                                            child: Container(
+                                              alignment: Alignment.center,
+                                              width: cWidth,
+                                              height: dsp.eqPx * 24,
+                                              color: color.transparent,
+                                              child: Column(
+                                                children: [
+                                                  Text("Encodeur", style: lt.M(color: color.gcube)),
+                                                  lt.stroke(dsp.eqPx * 1, dsp.eqPx * 1, colors.gcube),
+                                                ],
                                               ),
                                             ),
                                           ),
-                                        ),
-                                      ],
+                                          Container(
+                                            alignment: Alignment(-1, -.3),
+                                            child: Container(
+                                              alignment: Alignment.center,
+                                              width: dsp.eqPx * 48,
+                                              height: dsp.eqPx * 12,
+                                              color: color.transparent,
+                                              child: Row(
+                                                children: [
+                                                  Icon(Icons.forest_outlined),
+                                                  Text(GcubeProject.selected.trees.length.toString(), style: lt.M()),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          Container(
+                                            alignment: Alignment(-1, 0.1),
+                                            child: Container(
+                                              alignment: Alignment.center,
+                                              width: dsp.eqPx * 75,
+                                              height: dsp.eqPx * 12,
+                                              color: color.transparent,
+                                              child: Row(
+                                                children: [
+                                                  Icon(Icons.summarize),
+                                                  Text(
+                                                    "${sumArray(() {
+                                                      List<double> volumes = [];
+                                                      for (EncoderRow tree in GcubeProject.selected.trees) {
+                                                        volumes.add(tree.computeVolume());
+                                                      }
+                                                      return volumes;
+                                                    }())}[m³]",
+                                                    style: lt.M(),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                           ),
@@ -636,13 +681,13 @@ class _EncoderWindow extends State<EncoderWindow> {
 
   String _getListAsXML() {
     xml.XmlBuilder it = xml.XmlBuilder();
-    for (EncoderRow row in GcubeProject.selected.encodedTrees) {
+    for (EncoderRow row in GcubeProject.selected.trees) {
       if (mode.addObservationNrToExport) it.element("#", nest: row.observationNr);
       if (mode.addUUIDToExport) it.element("uuid", nest: row.id);
       it.element("essence", nest: essences[row.essenceId]!.name);
       it.element("circonference[cm]", nest: "${classesCirconference[row.perimeterclass]![0]}-${classesCirconference[row.perimeterclass]![1]}");
-      if (mode.equationType > 1) it.element("hauteur", nest: row.height);
-      if (mode.equationType > 2) it.element("cone", nest: row.cone);
+      if (GcubeProject.selected.equationType > 1) it.element("hauteur", nest: row.height);
+      if (GcubeProject.selected.equationType > 2) it.element("cone", nest: row.cone);
       it.element("volume[m³]", nest: row.computeVolume());
     }
     return it.buildDocument().toXmlString(pretty: true);
@@ -656,18 +701,18 @@ class _EncoderWindow extends State<EncoderWindow> {
       if (mode.addUUIDToExport) "uuid",
       "essence",
       "circonference[cm]",
-      if (mode.equationType > 1) "hauteur",
-      if (mode.equationType > 2) "conique",
+      if (GcubeProject.selected.equationType > 1) "hauteur",
+      if (GcubeProject.selected.equationType > 2) "conique",
       "volume[m³]",
     ]);
-    for (EncoderRow row in GcubeProject.selected.encodedTrees) {
+    for (EncoderRow row in GcubeProject.selected.trees) {
       excel.appendRow(sheet.sheetName, [
         if (mode.addObservationNrToExport) row.observationNr,
         if (mode.addUUIDToExport) row.id,
         essences[row.essenceId]!.name,
         "${classesCirconference[row.perimeterclass]![0]}-${classesCirconference[row.perimeterclass]![1]}",
-        if (mode.equationType > 1) row.height,
-        if (mode.equationType > 2) row.cone,
+        if (GcubeProject.selected.equationType > 1) row.height,
+        if (GcubeProject.selected.equationType > 2) row.cone,
         row.computeVolume(),
       ]);
     }
@@ -675,73 +720,73 @@ class _EncoderWindow extends State<EncoderWindow> {
   }
 
   String _getListAsCSV() {
-    return "${(mode.addObservationNrToExport) ? "#, " : ""}${(mode.addUUIDToExport) ? "uuid, " : ""}essence, circonference[cm], ${(mode.equationType > 1) ? "hauteur, " : ""}${(mode.equationType > 2) ? "cone, " : ""}volume[m³]\n${GcubeProject.selected.encodedTrees.map((e) => "${(mode.addObservationNrToExport) ? "${e.observationNr}," : ""}${(mode.addUUIDToExport) ? "${e.id}," : ""}${essences[e.essenceId]!.name},${classesCirconference[e.perimeterclass]![0]}-${classesCirconference[e.perimeterclass]![1]},${(mode.equationType > 1) ? "${e.height}," : ""}${(mode.equationType > 1) ? "${e.cone}," : ""}${e.computeVolume()}").join("\n")}";
+    return "${(mode.addObservationNrToExport) ? "#, " : ""}${(mode.addUUIDToExport) ? "uuid, " : ""}essence, circonference[cm], ${(GcubeProject.selected.equationType > 1) ? "hauteur, " : ""}${(GcubeProject.selected.equationType > 2) ? "cone, " : ""}volume[m³]\n${GcubeProject.selected.trees.map((e) => "${(mode.addObservationNrToExport) ? "${e.observationNr}," : ""}${(mode.addUUIDToExport) ? "${e.id}," : ""}${essences[e.essenceId]!.name},${classesCirconference[e.perimeterclass]![0]}-${classesCirconference[e.perimeterclass]![1]},${(GcubeProject.selected.equationType > 1) ? "${e.height}," : ""}${(GcubeProject.selected.equationType > 1) ? "${e.cone}," : ""}${e.computeVolume()}").join("\n")}";
   }
 
   void _sortEssencesList() {
     switch (_sortBy) {
       case "order":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return a.observationNr > b.observationNr ? 1 : 0;
         });
         break;
       case "orderInverse":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return a.observationNr < b.observationNr ? 1 : 0;
         });
         break;
       case "name":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return greater(essences[a.essenceId]!.name, essences[b.essenceId]!.name) ? 1 : 0;
         });
         break;
       case "nameInverse":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return greater(essences[a.essenceId]!.name, essences[b.essenceId]!.name) ? 0 : 1;
         });
         break;
       case "volume":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return a.computeVolume() > b.computeVolume() ? 1 : 0;
         });
         break;
       case "volumeInverse":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return a.computeVolume() < b.computeVolume() ? 1 : 0;
         });
         break;
       case "height":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return a.height > b.height ? 1 : 0;
         });
         break;
       case "heightInverse":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return a.height < b.height ? 1 : 0;
         });
         break;
       case "perimeter":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return a.perimeterclass > b.perimeterclass ? 1 : 0;
         });
         break;
       case "perimeterInverse":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return a.perimeterclass < b.perimeterclass ? 1 : 0;
         });
         break;
       case "cone":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return a.cone > b.cone ? 1 : 0;
         });
         break;
       case "coneInverse":
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return a.cone < b.cone ? 1 : 0;
         });
         break;
       default:
-        GcubeProject.selected.encodedTrees.sort((EncoderRow a, EncoderRow b) {
+        GcubeProject.selected.trees.sort((EncoderRow a, EncoderRow b) {
           return a.observationNr > b.observationNr ? 1 : 0;
         });
     }
@@ -749,8 +794,8 @@ class _EncoderWindow extends State<EncoderWindow> {
 
   Widget _buildRow(EncoderRow? row, int index) {
     List<int> widthCol = [15, 5, 45, 5, 55, 5, 45];
-    if (mode.equationType > 1) widthCol.insertAll(7, ([5, 35]));
-    if (mode.equationType > 2) widthCol.insertAll(7, ([5, 35]));
+    if (GcubeProject.selected.equationType > 1) widthCol.insertAll(5, ([5, 35]));
+    if (GcubeProject.selected.equationType > 2) widthCol.insertAll(7, ([5, 35]));
     int count = 0;
     return row != null
         ? TextButton(
@@ -810,8 +855,8 @@ class _EncoderWindow extends State<EncoderWindow> {
                         textAlign: TextAlign.center,
                       ),
                     ),
-                    if (mode.equationType > 1) SizedBox(width: dsp.eqPx * widthCol[count++]),
-                    if (mode.equationType > 1)
+                    if (GcubeProject.selected.equationType > 1) SizedBox(width: dsp.eqPx * widthCol[count++]),
+                    if (GcubeProject.selected.equationType > 1)
                       Container(
                         alignment: Alignment.center,
                         width: dsp.eqPx * widthCol[count++],
@@ -822,8 +867,8 @@ class _EncoderWindow extends State<EncoderWindow> {
                           textAlign: TextAlign.center,
                         ),
                       ),
-                    if (mode.equationType > 2) SizedBox(width: dsp.eqPx * widthCol[count++]),
-                    if (mode.equationType > 2)
+                    if (GcubeProject.selected.equationType > 2) SizedBox(width: dsp.eqPx * widthCol[count++]),
+                    if (GcubeProject.selected.equationType > 2)
                       Container(
                         alignment: Alignment.center,
                         width: dsp.eqPx * widthCol[count++],
@@ -966,8 +1011,8 @@ class _EncoderWindow extends State<EncoderWindow> {
                       ),
                     ),
                   ),
-                  if (mode.equationType > 1) SizedBox(width: dsp.eqPx * widthCol[count++]),
-                  if (mode.equationType > 1)
+                  if (GcubeProject.selected.equationType > 1) SizedBox(width: dsp.eqPx * widthCol[count++]),
+                  if (GcubeProject.selected.equationType > 1)
                     Container(
                       alignment: Alignment.center,
                       width: dsp.eqPx * widthCol[count++],
@@ -1004,8 +1049,8 @@ class _EncoderWindow extends State<EncoderWindow> {
                         ),
                       ),
                     ),
-                  if (mode.equationType > 2) SizedBox(width: dsp.eqPx * widthCol[count++]),
-                  if (mode.equationType > 2)
+                  if (GcubeProject.selected.equationType > 2) SizedBox(width: dsp.eqPx * widthCol[count++]),
+                  if (GcubeProject.selected.equationType > 2)
                     Container(
                       alignment: Alignment.center,
                       width: dsp.eqPx * widthCol[count++],
@@ -1130,7 +1175,7 @@ class _NewTreeEntry extends State<NewTreeEntry> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 lt.GcubeScrollView(
-                  height: mode.equationType > 1 ? widget.height * .5 : widget.height,
+                  height: GcubeProject.selected.equationType > 1 ? widget.height * .5 : widget.height,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: List<Widget>.generate(essences.length, (i) {
@@ -1153,7 +1198,7 @@ class _NewTreeEntry extends State<NewTreeEntry> {
                   ),
                 ),
                 lt.GcubeScrollView(
-                  height: mode.equationType > 1 ? widget.height * .5 : widget.height,
+                  height: GcubeProject.selected.equationType > 1 ? widget.height * .5 : widget.height,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: List<Widget>.generate(classesCirconference.length, (i) {
@@ -1185,7 +1230,7 @@ class _NewTreeEntry extends State<NewTreeEntry> {
             ),
           ],
         ),
-        if (mode.equationType > 1)
+        if (GcubeProject.selected.equationType > 1)
           Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: <Widget>[
@@ -1196,7 +1241,7 @@ class _NewTreeEntry extends State<NewTreeEntry> {
                     "Hauteur",
                     style: TextStyle(color: color.white, fontSize: ft.s * dsp.eqPx),
                   ),
-                  if (mode.equationType > 2)
+                  if (GcubeProject.selected.equationType > 2)
                     Text(
                       "Conique",
                       style: TextStyle(color: color.white, fontSize: ft.xxs * dsp.eqPx),
@@ -1237,7 +1282,7 @@ class _NewTreeEntry extends State<NewTreeEntry> {
                       }),
                     ),
                   ),
-                  if (mode.equationType > 2)
+                  if (GcubeProject.selected.equationType > 2)
                     lt.GcubeScrollView(
                       height: widget.height * .5,
                       child: Column(

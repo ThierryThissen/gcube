@@ -1,5 +1,6 @@
 import 'package:gcube3/globals/classes_circonference.dart';
-import 'package:gcube3/globals/mode.dart' as mode;
+import 'package:gcube3/globals/mem.dart' as mem;
+import 'package:gcube3/tools/gcube_project.dart';
 import 'package:uuid/v4.dart';
 
 class EncoderRow {
@@ -26,20 +27,10 @@ class EncoderRow {
     volume = -1;
   }
 
-  static final Map<String, EncoderRow> _rows = {};
-
-  static String _idSelectedRow = '';
-  static bool get isNoneSelected => _idSelectedRow.isEmpty;
-  static bool get existsAtLeastOne => _rows.isNotEmpty;
-  static int get nRows => _rows.length;
-  static List<EncoderRow> get allRows => _rows.values.toList();
-
-  static EncoderRow get selected => (_validId(_idSelectedRow) ? _rows[_idSelectedRow]! : EncoderRow.empty());
-  static set selected(EncoderRow it) => _idSelectedRow = it.id;
-  static bool _validId(String it) => _rows.keys.contains(it);
+  EncoderRow.fromMem(this.id, this.empty, this.essenceId, this.perimeterclass, this.observationNr, this.height, this.cone);
 
   double computeVolume() {
-    switch (mode.equationType) {
+    switch (GcubeProject.selected.equationType) {
       case 1:
         switch (essenceId) {
           case "oak":
@@ -64,6 +55,28 @@ class EncoderRow {
       default:
         return -1;
     }
+  }
+
+  void serialize(String idProject) {
+    mem.setBool("$idProject.$id.empty", empty ?? true);
+    mem.setInt("$idProject.$id.perimeterClass", perimeterclass);
+    mem.setInt("$idProject.$id.observationNr", observationNr);
+    mem.setStr("$idProject.$id.id", id);
+    mem.setStr("$idProject.$id.essenceId", essenceId);
+    mem.setFloat("$idProject.$id.height", height);
+    mem.setFloat("$idProject.$id.cone", cone);
+  }
+
+  static EncoderRow deserialize(String idProject, String id) {
+    return EncoderRow.fromMem(
+      mem.getStr("$idProject.$id.id"),
+      mem.getBool("$idProject.$id.empty"),
+      mem.getStr("$idProject.$id.essenceId"),
+      mem.getInt("$idProject.$id.perimeterClass"),
+      mem.getInt("$idProject.$id.observationNr"),
+      mem.getFloat("$idProject.$id.height"),
+      mem.getFloat("$idProject.$id.cone"),
+    );
   }
 }
 

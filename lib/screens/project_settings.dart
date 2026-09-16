@@ -1,31 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:gcube3/globals/font_sizes.dart' as ft;
 import 'package:gcube3/globals/gcube_assets.dart';
+import 'package:gcube3/tools/choose_n_variables.dart';
 import 'package:gcube3/tools/gcube_project.dart';
-import 'package:gcube3/tools/stack_animated.dart' as stack;
 import 'package:gcube3/globals/state.dart' as state;
 import 'package:gcube3/globals/display.dart' as dsp;
 import 'package:gcube3/globals/mode.dart' as mode;
 import 'package:gcube3/globals/colors.dart' as color;
 import 'package:gcube3/tools/layout_tools.dart' as lt;
 
-class SettingsWindow extends StatefulWidget implements stack.AnimatedWindowGCube {
+class SettingsWindow extends StatefulWidget {
   final String id;
   final String title;
   final Duration duration;
 
   const SettingsWindow(this.id, this.title, this.duration, {super.key});
-
-  @override
-  Offset get position => mode.settingsWindowOpen
-      ? Offset(dsp.data.alignX(0), dsp.data.alignY(0))
-      : Offset(dsp.data.alignX(dsp.data.eqAlignLeft), dsp.data.alignY(dsp.data.eqAlignTop));
-
-  @override
-  Offset get size => Offset(
-    mode.settingsWindowOpen ? dsp.data.eqMaxWindowWidth * dsp.eqPx : 150 * dsp.eqPx,
-    (mode.settingsWindowOpen ? dsp.data.eqMaxWindowHeight * dsp.eqPx : 30 * dsp.eqPx) - dsp.data.insetBot,
-  );
 
   @override
   State<StatefulWidget> createState() => _SettingsWindow();
@@ -40,11 +29,13 @@ class _SettingsWindow extends State<SettingsWindow> {
       duration: widget.duration,
       alignment: mode.settingsWindowOpen
           ? AlignmentGeometry.xy(dsp.data.alignX(0), dsp.data.alignY(0))
-          : AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignRight - 40), dsp.data.alignY(dsp.data.eqAlignTop)),
+          : mode.encoderWindowOpen || mode.projectWindowOpen || mode.gcubeSettingsWindowOpen
+          ? AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignRight * 2.5), dsp.data.alignY(dsp.data.eqAlignTop))
+          : AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignRight), dsp.data.alignY(dsp.data.eqAlignTop)),
       child: OrientationBuilder(
         builder: (c, o) {
-          double cWidth = mode.settingsWindowOpen ? dsp.data.eqMaxWindowWidth * dsp.eqPx : 40 * dsp.eqPx;
-          double cHeight = mode.settingsWindowOpen ? dsp.data.eqMaxWindowHeight * dsp.eqPx : 30 * dsp.eqPx;
+          double cWidth = mode.settingsWindowOpen ? dsp.data.eqMaxWindowWidth * dsp.eqPx : 80 * dsp.eqPx;
+          double cHeight = mode.settingsWindowOpen ? dsp.data.eqMaxWindowHeight * dsp.eqPx : 80 * dsp.eqPx;
           cHeight -= dsp.data.insetBot;
           return AnimatedContainer(
             onEnd: () {
@@ -61,7 +52,7 @@ class _SettingsWindow extends State<SettingsWindow> {
               margin: EdgeInsetsGeometry.zero,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadiusGeometry.circular(dsp.eqPx * 0),
-                side: BorderSide(color: mode.settingsWindowOpen || inTransitionAnimation ? color.gcube : color.transparent, width: dsp.eqPx * 1),
+                side: BorderSide(color: mode.settingsWindowOpen || inTransitionAnimation ? color.gcube : color.blue, width: dsp.eqPx * 1),
               ),
               color: color.background,
               child: AnimatedContainer(
@@ -132,7 +123,7 @@ class _SettingsWindow extends State<SettingsWindow> {
                                                     ),
                                                   ],
                                                 ),
-                                                children: [_buildEquationsSetting()],
+                                                children: [ChooseNVariables()],
                                               ),
                                               ExpansionTile(
                                                 iconColor: color.white,
@@ -148,6 +139,28 @@ class _SettingsWindow extends State<SettingsWindow> {
                                                 ),
                                                 children: [_buildEquationsExportTreeList()],
                                               ),
+                                              ExpansionTile(
+                                                iconColor: color.white,
+                                                collapsedIconColor: color.white,
+                                                title: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Text(
+                                                      "Supprimer le projet",
+                                                      style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
+                                                    ),
+                                                  ],
+                                                ),
+                                                children: [
+                                                  _buildDeleteMenu(() {
+                                                    state.rebuildMainStack(() {
+                                                      mode.settingsWindowOpen = false;
+                                                      inTransitionAnimation = false;
+                                                      mode.projectWindowOpen = true;
+                                                    });
+                                                  }),
+                                                ],
+                                              ),
                                             ],
                                           ),
                                         ),
@@ -157,27 +170,65 @@ class _SettingsWindow extends State<SettingsWindow> {
                                 : SizedBox(
                                     height: cHeight,
                                     width: cWidth,
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        SizedBox(
-                                          height: dsp.eqPx * 30,
-                                          width: dsp.eqPx * 150,
-                                          child: lt.GcubeScrollView(
-                                            horizontal: true,
-                                            scrollbar: false,
-                                            child: TextButton(
-                                              onPressed: () {
-                                                state.rebuildMainStack(() {
-                                                  mode.settingsWindowOpen = true;
-                                                  inTransitionAnimation = true;
-                                                });
-                                              },
-                                              child: Icon(Icons.settings_suggest, color: color.agroBioTech, size: dsp.eqPx * 30),
+                                    child: TextButton(
+                                      onPressed: () {
+                                        state.rebuildMainStack(() {
+                                          mode.settingsWindowOpen = true;
+                                          inTransitionAnimation = true;
+                                        });
+                                      },
+                                      child: Stack(
+                                        alignment: AlignmentGeometry.center,
+                                        children: [
+                                          Container(
+                                            alignment: Alignment(-1, -.9),
+                                            child: Container(
+                                              alignment: Alignment.center,
+                                              width: cWidth,
+                                              height: dsp.eqPx * 24,
+                                              color: color.transparent,
+                                              child: Column(
+                                                children: [
+                                                  Text("Paramètres", style: lt.M(color: color.blue)),
+                                                  lt.stroke(dsp.eqPx * 1, dsp.eqPx * 1, color.blue),
+                                                ],
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      ],
+                                          Container(
+                                            alignment: Alignment(-0, 0),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text("Equations: ", style: lt.M()),
+                                                Container(
+                                                  alignment: Alignment.center,
+                                                  width: dsp.eqPx * 10,
+                                                  height: dsp.eqPx * 12,
+                                                  color: GcubeProject.selected.equationType == 1
+                                                      ? const Color.fromARGB(255, 212, 50, 90)
+                                                      : GcubeProject.selected.equationType == 2
+                                                      ? color.blue
+                                                      : GcubeProject.selected.equationType == 3
+                                                      ? color.gcube
+                                                      : color.oak,
+                                                  child: Text(GcubeProject.selected.equationType.toString(), style: lt.M()),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Container(
+                                            alignment: Alignment(-.5, .5),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text("Export: ", style: lt.M()),
+                                                Text(mode.exportType, style: lt.M()),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                           ),
@@ -190,70 +241,6 @@ class _SettingsWindow extends State<SettingsWindow> {
           );
         },
       ),
-    );
-  }
-
-  Widget _buildEquationsSetting() {
-    return Column(
-      children: [
-        Row(
-          children: [
-            SizedBox(
-              width: dsp.eqPx * 120,
-              child: Text(
-                "1 entrée: (circonférence)",
-                style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.xs),
-              ),
-            ),
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  mode.equationType = 1;
-                });
-              },
-              icon: Icon(mode.equationType == 1 ? Icons.square : Icons.square_outlined, color: color.white, size: dsp.eqPx * ft.l),
-            ),
-          ],
-        ),
-        Row(
-          children: [
-            SizedBox(
-              width: dsp.eqPx * 120,
-              child: Text(
-                "2 entrées: (circonfŕence, hauteur)",
-                style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.xs),
-              ),
-            ),
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  mode.equationType = 2;
-                });
-              },
-              icon: Icon(mode.equationType == 2 ? Icons.square : Icons.square_outlined, color: color.white, size: dsp.eqPx * ft.l),
-            ),
-          ],
-        ),
-        Row(
-          children: [
-            SizedBox(
-              width: dsp.eqPx * 120,
-              child: Text(
-                "3 entrées: (circonférence, hauteur, conique)",
-                style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.xs),
-              ),
-            ),
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  mode.equationType = 3;
-                });
-              },
-              icon: Icon(mode.equationType == 3 ? Icons.square : Icons.square_outlined, color: color.white, size: dsp.eqPx * ft.l),
-            ),
-          ],
-        ),
-      ],
     );
   }
 
@@ -415,6 +402,29 @@ class _SettingsWindow extends State<SettingsWindow> {
             ),
           ],
         ),
+      ],
+    );
+  }
+
+  Widget _buildDeleteMenu(void Function() onPressed) {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconButton(
+              onPressed: () {
+                setState(() {
+                  GcubeProject.selected.deleteProject();
+                  GcubeProject.selected = GcubeProject.allProjects.last;
+                  onPressed();
+                });
+              },
+              icon: Icon(Icons.delete_forever),
+            ),
+          ],
+        ),
+        Row(),
       ],
     );
   }

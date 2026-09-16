@@ -1,11 +1,5 @@
-import 'package:shared_preferences/shared_preferences.dart';
-
-SharedPreferences? shared;
-
-void init() async {
-  /*
-  shared = await SharedPreferences.getInstance();*/
-}
+import 'package:gcube3/globals/mem.dart' as mem;
+import 'package:gcube3/tools/gcube_project.dart';
 
 bool debugScanlines = false;
 bool debugInfo = false;
@@ -17,20 +11,21 @@ bool tablet = false;
 bool projectWindowOpen = true;
 bool encoderWindowOpen = false;
 bool settingsWindowOpen = false;
+bool gcubeSettingsWindowOpen = false;
 bool createProject = false;
 
-int equationType = 1;
 String exportType = "csv";
 bool addObservationNrToExport = true;
 bool addUUIDToExport = false;
 
-
-
-void serialize() async {
-  //await shared!.setBool('Modes.essence', essence);
+void serialize() {
+  mem.setStr("${GcubeProject.selected.id}.exportType", exportType);
+  mem.setBool("${GcubeProject.selected.id}.addObservationNrToExport", addObservationNrToExport);
+  mem.setBool("${GcubeProject.selected.id}.addUUIDToExport", addUUIDToExport);
 }
 
 void deserialize() {
-  //essence = shared!.getBool('Modes.essence') ?? false;
+  exportType = mem.getStr('${GcubeProject.selected.id}.exportType') == "_empty_" ? "csv" : mem.getStr('${GcubeProject.selected.id}.exportType');
+  addObservationNrToExport = mem.getBool('${GcubeProject.selected.id}.addObservationNrToExport');
+  addUUIDToExport = mem.getBool('${GcubeProject.selected.id}.addUUIDToExport');
 }
-
