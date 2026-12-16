@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gcube3/globals/essences.dart';
 import 'package:gcube3/globals/font_sizes.dart' as ft;
 import 'package:gcube3/globals/gcube_assets.dart';
-import 'package:gcube3/tools/choose_n_variables.dart';
 import 'package:gcube3/tools/gcube_project.dart';
 import 'package:gcube3/globals/state.dart' as state;
 import 'package:gcube3/globals/display.dart' as dsp;
@@ -29,14 +29,14 @@ class _SettingsWindow extends State<SettingsWindow> {
       duration: widget.duration,
       alignment: mode.settingsWindowOpen
           ? AlignmentGeometry.xy(dsp.data.alignX(0), dsp.data.alignY(0))
-          : mode.encoderWindowOpen || mode.projectWindowOpen || mode.gcubeSettingsWindowOpen
+          : mode.otherWindowsOpen(mode.GCubeWindows.settingsWindow)
           ? AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignRight * 2.5), dsp.data.alignY(dsp.data.eqAlignTop))
           : AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignRight), dsp.data.alignY(dsp.data.eqAlignTop)),
       child: OrientationBuilder(
         builder: (c, o) {
           double cWidth = mode.settingsWindowOpen ? dsp.data.eqMaxWindowWidth * dsp.eqPx : 80 * dsp.eqPx;
           double cHeight = mode.settingsWindowOpen ? dsp.data.eqMaxWindowHeight * dsp.eqPx : 80 * dsp.eqPx;
-          cHeight -= dsp.data.insetBot;
+          cHeight -= mode.settingsWindowOpen ? dsp.data.insetBot : 0.0;
           return AnimatedContainer(
             onEnd: () {
               setState(() {
@@ -118,34 +118,6 @@ class _SettingsWindow extends State<SettingsWindow> {
                                                   mainAxisAlignment: MainAxisAlignment.center,
                                                   children: [
                                                     Text(
-                                                      "Equations de cubage",
-                                                      style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
-                                                    ),
-                                                  ],
-                                                ),
-                                                children: [ChooseNVariables()],
-                                              ),
-                                              ExpansionTile(
-                                                iconColor: color.white,
-                                                collapsedIconColor: color.white,
-                                                title: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    Text(
-                                                      "Export des données",
-                                                      style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
-                                                    ),
-                                                  ],
-                                                ),
-                                                children: [_buildEquationsExportTreeList()],
-                                              ),
-                                              ExpansionTile(
-                                                iconColor: color.white,
-                                                collapsedIconColor: color.white,
-                                                title: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    Text(
                                                       "Supprimer le projet",
                                                       style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
                                                     ),
@@ -160,6 +132,20 @@ class _SettingsWindow extends State<SettingsWindow> {
                                                     });
                                                   }),
                                                 ],
+                                              ),
+                                              ExpansionTile(
+                                                iconColor: color.white,
+                                                collapsedIconColor: color.white,
+                                                title: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Text(
+                                                      "Liste des Arbres",
+                                                      style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
+                                                    ),
+                                                  ],
+                                                ),
+                                                children: [_buildUserTreeMenu(() {})],
                                               ),
                                             ],
                                           ),
@@ -205,25 +191,15 @@ class _SettingsWindow extends State<SettingsWindow> {
                                                   alignment: Alignment.center,
                                                   width: dsp.eqPx * 10,
                                                   height: dsp.eqPx * 12,
-                                                  color: GcubeProject.selected.equationType == 1
+                                                  color: GcubeProject.selected.equationType == 'justin1'
                                                       ? const Color.fromARGB(255, 212, 50, 90)
-                                                      : GcubeProject.selected.equationType == 2
+                                                      : GcubeProject.selected.equationType == 'justin2'
                                                       ? color.blue
-                                                      : GcubeProject.selected.equationType == 3
+                                                      : GcubeProject.selected.equationType == 'dagnelie1'
                                                       ? color.gcube
                                                       : color.oak,
-                                                  child: Text(GcubeProject.selected.equationType.toString(), style: lt.M()),
+                                                  child: Text(GcubeProject.selected.equationType, style: lt.M()),
                                                 ),
-                                              ],
-                                            ),
-                                          ),
-                                          Container(
-                                            alignment: Alignment(-.5, .5),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text("Export: ", style: lt.M()),
-                                                Text(mode.exportType, style: lt.M()),
                                               ],
                                             ),
                                           ),
@@ -244,168 +220,6 @@ class _SettingsWindow extends State<SettingsWindow> {
     );
   }
 
-  Widget _buildEquationsExportTreeList() {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              "Format",
-              style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.s),
-            ),
-          ],
-        ),
-        Row(
-          children: [
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  mode.exportType = "xml";
-                });
-              },
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty<Color>.fromMap(<WidgetStatesConstraint, Color>{
-                  WidgetState.any: mode.exportType == "xml" ? color.agroBioTech : color.transparent,
-                }),
-              ),
-              child: Text(
-                "xml",
-                style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
-              ),
-            ),
-            TextButton(
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty<Color>.fromMap(<WidgetStatesConstraint, Color>{
-                  WidgetState.any: mode.exportType == "csv" ? color.agroBioTech : color.transparent,
-                }),
-              ),
-              onPressed: () {
-                setState(() {
-                  mode.exportType = "csv";
-                });
-              },
-              child: Text(
-                "csv",
-                style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  mode.exportType = "xls";
-                });
-              },
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty<Color>.fromMap(<WidgetStatesConstraint, Color>{
-                  WidgetState.any: mode.exportType == "xls" ? color.agroBioTech : color.transparent,
-                }),
-              ),
-              child: Text(
-                "xls",
-                style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
-              ),
-            ),
-          ],
-        ),
-        lt.stroke(dsp.eqPx * .5, dsp.eqPx * .5, color.gcube),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              "Ajouter le numéro d'observation #",
-              style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.s),
-            ),
-          ],
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  mode.addObservationNrToExport = true;
-                });
-              },
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty<Color>.fromMap(<WidgetStatesConstraint, Color>{
-                  WidgetState.any: mode.addObservationNrToExport ? color.agroBioTech : color.transparent,
-                }),
-              ),
-              child: Text(
-                "Oui",
-                style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  mode.addObservationNrToExport = false;
-                });
-              },
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty<Color>.fromMap(<WidgetStatesConstraint, Color>{
-                  WidgetState.any: !mode.addObservationNrToExport ? color.agroBioTech : color.transparent,
-                }),
-              ),
-              child: Text(
-                "Non",
-                style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
-              ),
-            ),
-          ],
-        ),
-        lt.stroke(dsp.eqPx * .5, dsp.eqPx * .5, color.gcube),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              "Ajouter un UUID v.4 par arbre",
-              style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.s),
-            ),
-          ],
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  mode.addUUIDToExport = true;
-                });
-              },
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty<Color>.fromMap(<WidgetStatesConstraint, Color>{
-                  WidgetState.any: mode.addUUIDToExport ? color.agroBioTech : color.transparent,
-                }),
-              ),
-              child: Text(
-                "Oui",
-                style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  mode.addUUIDToExport = false;
-                });
-              },
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty<Color>.fromMap(<WidgetStatesConstraint, Color>{
-                  WidgetState.any: !mode.addUUIDToExport ? color.agroBioTech : color.transparent,
-                }),
-              ),
-              child: Text(
-                "Non",
-                style: TextStyle(color: color.white, fontSize: dsp.eqPx * ft.m),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
   Widget _buildDeleteMenu(void Function() onPressed) {
     return Column(
       children: [
@@ -416,7 +230,9 @@ class _SettingsWindow extends State<SettingsWindow> {
               onPressed: () {
                 setState(() {
                   GcubeProject.selected.deleteProject();
-                  GcubeProject.selected = GcubeProject.allProjects.last;
+                  GcubeProject.allProjects.isNotEmpty
+                      ? GcubeProject.selected = GcubeProject.allProjects.last
+                      : GcubeProject.selected = GcubeProject.selfEmptyType;
                   onPressed();
                 });
               },
@@ -426,6 +242,38 @@ class _SettingsWindow extends State<SettingsWindow> {
         ),
         Row(),
       ],
+    );
+  }
+
+  Widget _buildUserTreeMenu(void Function() onPressed) {
+    return Container(
+      color: color.black,
+      width: dsp.eqPx * 150,
+      height: dsp.eqPx * 200,
+      child: ReorderableListView(
+        key: Key("thisList"),
+        buildDefaultDragHandles: false,
+        onReorderItem: (int oldI, int newI) {
+          setState(() {
+            mode.userTree.list.insert(newI, mode.userTree.list.removeAt(oldI));
+          });
+          mode.userTree.serialize();
+        },
+        children: List<Widget>.generate(mode.userTree.list.length, (int i) {
+          return Card(
+            shape: lt.gcubeBrownBorder,
+            key: Key("thisCard$i"),
+            color: color.transparent,
+            child: ListTile(
+              trailing: ReorderableDragStartListener(
+                index: i,
+                child: Icon(Icons.drag_indicator, size: dsp.eqPx * 25, color: color.white),
+              ),
+              title: Text(essences[mode.userTree.list[i]]!.frenchName, style: lt.M()),
+            ),
+          );
+        }),
+      ),
     );
   }
 }

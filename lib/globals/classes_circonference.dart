@@ -1,8 +1,8 @@
-Map<int, List<int>> classesCirconference = {};
+Map<int, List<int>> classesPerimeter = {};
 
-void init(int n) {
+void initCirc(int n) {
   int min = 20;
   for (int i = 0; i < n; i++) {
-    classesCirconference[i] = [min + i * 10, min + i * 10 + 9];
+    classesPerimeter[i] = [min + i * 10, min + i * 10 + 9];
   }
 }

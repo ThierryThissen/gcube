@@ -132,7 +132,7 @@ class PopupMessage extends StatelessWidget implements stack.AnimatedWindowGCube 
                           Container(
                             alignment: AlignmentGeometry.center,
                             height: dsp.eqPx * 15,
-                            width: dsp.eqPx * 40,
+                            width: cWidth - (13 + 20) * dsp.eqPx,
                             child: Text(
                               title ?? "Message $count",
                               style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: dsp.eqPx * ft.s),
@@ -160,7 +160,6 @@ class PopupMessage extends StatelessWidget implements stack.AnimatedWindowGCube 
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         lt.GcubeScrollView(
-                          
                           height: cHeight - (mode.keyboardExpanded ? dsp.eqPx : dsp.eqPx * 50),
                           width: cWidth - dsp.eqPx * 5,
                           child:

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gcube3/globals/colors.dart' as color;
+import 'package:gcube3/globals/colors.dart' as colors;
 import 'package:gcube3/globals/display.dart' as dsp;
 import 'package:gcube3/globals/font_sizes.dart' as ft;
 
@@ -49,7 +50,13 @@ ButtonStyle borderlessButton = ButtonStyle(
 
 ButtonStyle gcubeBrown = ButtonStyle(
   animationDuration: Duration(seconds: 1),
-  backgroundColor: WidgetStateProperty<Color>.fromMap(<WidgetStatesConstraint, Color>{WidgetState.any: Colors.green}),
+  backgroundColor: WidgetStateProperty<Color>.fromMap(<WidgetStatesConstraint, Color>{WidgetState.any: colors.gcube}),
+  padding: WidgetStateProperty<EdgeInsetsGeometry>.fromMap(<WidgetStatesConstraint, EdgeInsetsGeometry>{WidgetState.any: EdgeInsetsGeometry.zero}),
+);
+
+ButtonStyle agroGreen = ButtonStyle(
+  animationDuration: Duration(seconds: 1),
+  backgroundColor: WidgetStateProperty<Color>.fromMap(<WidgetStatesConstraint, Color>{WidgetState.any: colors.agroBioTech}),
   padding: WidgetStateProperty<EdgeInsetsGeometry>.fromMap(<WidgetStatesConstraint, EdgeInsetsGeometry>{WidgetState.any: EdgeInsetsGeometry.zero}),
 );
 
@@ -144,6 +151,7 @@ class GcubeScrollView extends StatefulWidget {
     this.sizeArrows,
     this.scrollbar = true,
     this.id,
+    this.controller,
   });
   final double? height;
   final double? width;
@@ -154,13 +162,14 @@ class GcubeScrollView extends StatefulWidget {
   final double? sizeArrows;
   final bool scrollbar;
   final String? id;
+  final ScrollController? controller;
 
   @override
   State<StatefulWidget> createState() => _GcubeScrollView();
 }
 
 class _GcubeScrollView extends State<GcubeScrollView> {
-  final ScrollController _controller = ScrollController();
+  ScrollController _controller = ScrollController();
 
   bool _atTop = true;
   bool _atBottom = true;
@@ -172,20 +181,22 @@ class _GcubeScrollView extends State<GcubeScrollView> {
   @override
   void initState() {
     super.initState();
-    _controller.addListener(() {
-      setState(() {
-        _atBottom = _atTop = false;
-        if (_controller.position.maxScrollExtent < 0) {
-          return;
-        }
-        if (_controller.offset < 10) {
-          _atTop = true;
-        }
-        if (_controller.position.maxScrollExtent - _controller.offset < 10) {
-          _atBottom = true;
-        }
-      });
-    });
+    widget.controller != null
+        ? _controller = widget.controller!
+        : _controller.addListener(() {
+            setState(() {
+              _atBottom = _atTop = false;
+              if (_controller.position.maxScrollExtent < 0) {
+                return;
+              }
+              if (_controller.offset < 10) {
+                _atTop = true;
+              }
+              if (_controller.position.maxScrollExtent - _controller.offset < 10) {
+                _atBottom = true;
+              }
+            });
+          });
     if (widget.id != null && widget.id == "geoScrollBar") {
       switch (widget.id) {
         case "geoScrollBar":
@@ -305,8 +316,14 @@ Widget gcubeButton(VoidCallback onPressed, IconData icon, {double? iconSize}) {
 }
 
 TextStyle titleL() => TextStyle(fontSize: dsp.eqPx * ft.l, color: Colors.white);
+TextStyle titleM() => TextStyle(fontSize: dsp.eqPx * ft.m, color: Colors.white, fontWeight: FontWeight(700));
 TextStyle L({Color color = color.white}) => TextStyle(fontSize: dsp.eqPx * ft.m, color: color);
 TextStyle M({Color color = color.white}) => TextStyle(fontSize: dsp.eqPx * ft.s, color: color);
 TextStyle S({Color color = color.white}) => TextStyle(fontSize: dsp.eqPx * ft.xs, color: color);
 TextStyle capitalFirst({double? size, Color? color}) => TextStyle(fontSize: size ?? dsp.eqPx * ft.xxl, color: color ?? Colors.white);
 TextStyle capitalAfter({double? size, Color? color}) => TextStyle(fontSize: size ?? dsp.eqPx * ft.l, color: color ?? Colors.white);
+
+RoundedRectangleBorder gcubeBrownBorder = RoundedRectangleBorder(
+  borderRadius: BorderRadiusGeometry.circular(dsp.eqPx * 0),
+  side: BorderSide(color: color.gcube, width: dsp.eqPx * 1),
+);

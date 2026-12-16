@@ -30,14 +30,14 @@ class _GCubeSettingsWindow extends State<GCubeSettingsWindow> {
       duration: widget.duration,
       alignment: mode.gcubeSettingsWindowOpen
           ? AlignmentGeometry.xy(dsp.data.alignX(0), dsp.data.alignY(0))
-          : mode.encoderWindowOpen || mode.projectWindowOpen || mode.settingsWindowOpen
+          : mode.otherWindowsOpen(mode.GCubeWindows.gCubeSettingsWindow)
           ? AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignRight * 2.5), dsp.data.alignY(dsp.data.eqAlignBottom))
           : AlignmentGeometry.xy(dsp.data.alignX(dsp.data.eqAlignRight), dsp.data.alignY(dsp.data.eqAlignBottom)),
       child: OrientationBuilder(
         builder: (c, o) {
           double cWidth = mode.gcubeSettingsWindowOpen ? dsp.data.eqMaxWindowWidth * dsp.eqPx : 80 * dsp.eqPx;
           double cHeight = mode.gcubeSettingsWindowOpen ? dsp.data.eqMaxWindowHeight * dsp.eqPx : 80 * dsp.eqPx;
-          cHeight -= dsp.data.insetBot;
+          cHeight -= mode.gcubeSettingsWindowOpen ? dsp.data.insetBot : 0.0;
           return AnimatedContainer(
             onEnd: () {
               setState(() {
@@ -268,7 +268,10 @@ class _GCubeSettingsWindow extends State<GCubeSettingsWindow> {
 
         Row(
           children: [
-            SizedBox(width: (dsp.eqPxW - 20 )* dsp.eqPx, child: Text("GCube mobile ne collecte acune donnée. Notre politique de confidentialité peut être consulté au:", style: lt.M())),
+            SizedBox(
+              width: (dsp.eqPxW - 20) * dsp.eqPx,
+              child: Text("GCube mobile ne collecte acune donnée. Notre politique de confidentialité peut être consulté au:", style: lt.M()),
+            ),
           ],
         ),
         Row(
